@@ -1,0 +1,302 @@
+import Image from "next/image";
+import Link from "next/link";
+import { cacheLife } from "next/cache";
+
+import { cn } from "@/lib/utils";
+import {
+  ArrowUpIcon,
+  ArrowUpRightIcon,
+  ChevronRightIcon,
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  MailIcon,
+  MapPinIcon,
+  XSocialIcon,
+  YoutubeIcon,
+} from "@/components/site/general/icons/icons-file";
+
+/**
+ * Footer — Talha Tabish
+ *
+ * Layout contract:
+ *   - NO horizontal padding and NO page background at the top level.
+ *     <Container> already provides both.
+ *   - Only vertical spacing on the footer itself.
+ *   - Server component (no client JS needed).
+ *
+ * Sections:
+ *   1. CTA block (eyebrow, headline, copy, two buttons)
+ *   2. Four columns: brand · Explore · Selected Projects · Let's Connect
+ *   3. "Follow my journey" row
+ *   4. Bottom bar (copyright · tagline · back to top)
+ *
+ * TODO: replace the placeholder social URLs and project routes below.
+ * Logo file: /public/images/logo-1500x300.webp (5:1)
+ */
+
+const EMAIL = "contact@eneena.com";
+
+const EXPLORE_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "About Me", href: "/about" },
+  { label: "Expertise", href: "/expertise" },
+  { label: "Projects", href: "/projects" },
+  { label: "Insights", href: "/blog" },
+  { label: "Contact", href: "/contact" },
+] as const;
+
+const PROJECT_LINKS = [
+  { label: "PDFBerri", href: "/projects/pdfberri" },
+  { label: "ENEENA", href: "/projects/eneena" },
+  { label: "ENXXA", href: "/projects/enxxa" },
+  { label: "HEVIERS", href: "/projects/heviers" },
+  { label: "NARRO", href: "/projects/narro" },
+  { label: "QRIN", href: "/projects/qrin" },
+] as const;
+
+const SOCIAL_LINKS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/", Icon: LinkedinIcon },
+  { label: "GitHub", href: "https://github.com/", Icon: GithubIcon },
+  { label: "Instagram", href: "https://www.instagram.com/", Icon: InstagramIcon },
+  { label: "X", href: "https://x.com/", Icon: XSocialIcon },
+  { label: "YouTube", href: "https://www.youtube.com/", Icon: YoutubeIcon },
+] as const;
+
+// The "Let's Connect" list shows the first four (no YouTube), like the design.
+const CONNECT_LINKS = SOCIAL_LINKS.slice(0, 4);
+
+/* ------------------------------------------------------------------ */
+/* Small building blocks                                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Current year, computed inside a cache scope so Next.js 16 can
+ * prerender it into the static shell (reading `new Date()` directly
+ * in a component is blocked). Revalidated daily, so it rolls over
+ * to the new year on its own.
+ */
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+
+  return <>{new Date().getFullYear()}</>;
+}
+
+function ColumnHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="font-sans text-xl font-semibold leading-tight tracking-tight text-foreground">
+      {children}
+    </h3>
+  );
+}
+
+function ChevronLinkList({
+  links,
+  label,
+}: {
+  links: ReadonlyArray<{ label: string; href: string }>;
+  label: string;
+}) {
+  return (
+    <nav aria-label={label} className="mt-5">
+      <ul className="flex flex-col gap-3">
+        {links.map(({ label: text, href }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="group inline-flex items-center gap-2.5 text-base text-foreground transition-colors duration-200 hover:text-brand"
+            >
+              {text}
+              <ChevronRightIcon className="size-4 text-brand transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+
+export function Footer({ className }: { className?: string }) {
+  return (
+    <footer className={cn("relative w-full pb-6 pt-14 sm:pt-16", className)}>
+      {/* ============================================================
+          1. CTA BLOCK
+          ============================================================ */}
+      <section aria-labelledby="footer-cta-title" className="text-center">
+        <div className="mx-auto flex max-w-5xl items-center gap-4 sm:gap-6">
+          <span aria-hidden="true" className="h-px flex-1 bg-border" />
+          <p className="text-[0.7rem] font-medium uppercase tracking-[0.2em] text-brand sm:text-sm">
+            Let&rsquo;s build something meaningful
+          </p>
+          <span aria-hidden="true" className="h-px flex-1 bg-border" />
+        </div>
+
+        <h2
+          id="footer-cta-title"
+          className="mx-auto mt-6 max-w-5xl font-sans text-[clamp(2rem,1.2rem+3.6vw,3.6rem)] font-extrabold leading-[1.1] tracking-tight text-foreground"
+        >
+          Have an Idea? Let&rsquo;s Make It Happen
+          <span className="text-brand">.</span>
+        </h2>
+
+        <p className="mx-auto mt-5 max-w-4xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          I&apos;m always open to meaningful conversations, ambitious ideas, and
+          opportunities to create something valuable through technology.
+        </p>
+
+        <div className="mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8">
+          <Link
+            href="/contact"
+            className="group inline-flex items-center gap-3 rounded-2xl bg-brand px-8 py-4 text-base font-medium text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            Start a Conversation
+            <ArrowUpRightIcon className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
+
+          <Link
+            href="/projects"
+            className="border-b-2 border-brand pb-0.5 text-base font-medium text-brand transition-opacity duration-200 hover:opacity-70"
+          >
+            Explore My Work
+          </Link>
+        </div>
+      </section>
+
+      <div aria-hidden="true" className="mt-12 h-px w-full bg-border sm:mt-14" />
+
+      {/* ============================================================
+          2. FOUR COLUMNS
+          ============================================================ */}
+      <div className="grid gap-12 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-10">
+        {/* ---------- Brand ---------- */}
+        <div className="sm:col-span-2 lg:col-span-1">
+          {/* The logo file has empty space on its left (about 9.7% of its
+              width). The negative margin cancels it so the visible edge
+              lines up with the content below.
+                h-14 → 280px wide → -ml-7
+                h-16 → 320px wide → -ml-8 */}
+          <Link
+            href="/"
+            aria-label="Talha Tabish — Home"
+            className="group -ml-7 inline-block rounded-lg sm:-ml-8"
+          >
+            <Image
+              src="/images/logo-1500x300.webp"
+              alt="Talha Tabish"
+              width={1500}
+              height={300}
+              sizes="(min-width: 640px) 320px, 280px"
+              className="h-14 w-auto transition-transform duration-300 ease-out group-hover:scale-[1.03] sm:h-16"
+            />
+          </Link>
+
+          <p className="mt-2 font-sans text-lg font-semibold tracking-tight text-foreground">
+            Engineer. Entrepreneur. Creator.
+          </p>
+
+          <p className="mt-5 max-w-xs text-base leading-relaxed text-muted-foreground">
+            Exploring technology, building digital products, and sharing ideas
+            that inspire progress.
+          </p>
+
+          <p className="mt-6 flex items-center gap-2.5 text-sm text-foreground/80">
+            <MapPinIcon className="size-5 shrink-0 text-brand" />
+            Based in Pakistan · Working Worldwide
+          </p>
+        </div>
+
+        {/* ---------- Explore ---------- */}
+        <div>
+          <ColumnHeading>Explore</ColumnHeading>
+          <ChevronLinkList links={EXPLORE_LINKS} label="Explore" />
+        </div>
+
+        {/* ---------- Selected Projects ---------- */}
+        <div>
+          <ColumnHeading>Selected Projects</ColumnHeading>
+          <ChevronLinkList links={PROJECT_LINKS} label="Selected projects" />
+        </div>
+
+        {/* ---------- Let's Connect ---------- */}
+        <div className="sm:col-span-2 lg:col-span-1">
+          <ColumnHeading>Let&rsquo;s Connect</ColumnHeading>
+
+          <a
+            href={`mailto:${EMAIL}`}
+            className="group mt-5 inline-flex items-center gap-3 text-base font-semibold text-brand transition-opacity duration-200 hover:opacity-75"
+          >
+            <MailIcon className="size-6 shrink-0" />
+            {EMAIL}
+          </a>
+
+          <ul className="mt-6 flex flex-col gap-4">
+            {CONNECT_LINKS.map(({ label, href, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-3.5 text-base text-foreground transition-colors duration-200 hover:text-brand"
+                >
+                  <Icon className="size-6 shrink-0 text-brand" />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* ============================================================
+          3. FOLLOW MY JOURNEY
+          ============================================================ */}
+      <div className="flex flex-col gap-5 border-t border-border py-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-sans text-lg font-semibold tracking-tight text-foreground">
+          Follow my journey<span className="text-brand">.</span>
+        </p>
+
+        <ul className="flex items-center gap-6 sm:gap-7">
+          {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+            <li key={label}>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="inline-flex text-brand transition-all duration-200 hover:-translate-y-0.5 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+              >
+                <Icon className="size-6" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* ============================================================
+          4. BOTTOM BAR
+          ============================================================ */}
+      <div className="grid gap-3 border-t border-border pt-6 text-sm text-foreground/80 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+        <p>
+          &copy; <CopyrightYear /> TALHA TABISH. All rights reserved.
+        </p>
+
+        <p className="sm:text-center">
+          Designed with purpose. Built with passion.
+        </p>
+
+        <a
+          href="#top"
+          className="group inline-flex items-center gap-1.5 font-medium text-brand transition-opacity duration-200 hover:opacity-75 sm:justify-self-end"
+        >
+          Back to top
+          <ArrowUpIcon className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
+        </a>
+      </div>
+    </footer>
+  );
+}
