@@ -130,7 +130,7 @@ async function HomeProjects() {
   try {
     return await CachedProjectCards();
   } catch (error) {
-    console.error("Home project section failed:", error);
+    console.error("Home project section failed:-", error);
     return null;
   }
 }
