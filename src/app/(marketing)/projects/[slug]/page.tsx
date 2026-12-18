@@ -2,19 +2,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { parseProjectContent } from "@/lib/projects/project-content";
 import { SITE_URL } from "@/lib/projects/project-meta";
 import { getPublishedProjectSlugs } from "@/actions/projects/get-project";
 import { getPublishedProjectBySlug } from "@/actions/projects/get-projects";
 import { ProjectDetailHeader } from "@/components/site/pages/projects/detail/project-detail-header";
 import { ProjectCover } from "@/components/site/pages/projects/detail/project-cover";
 import { ProjectContentBlocks } from "@/components/site/pages/projects/detail/project-content-blocks";
-import { ProjectSidebar } from "@/components/site/pages/projects/detail/project-sidebar";
+import { ProjectTechStack } from "@/components/site/pages/projects/detail/project-tech-stack";
+import { ProjectShare } from "@/components/site/pages/projects/detail/project-share";
 import {
   RelatedProjects,
   RelatedProjectsSkeleton,
 } from "@/components/site/pages/projects/detail/related-projects";
-import { ProjectsCta } from "@/components/site/pages/projects/projects-cta";
 import { ProjectDetailSkeleton } from "@/components/site/pages/projects/detail/project-detail-skeleton";
 
 type PageParams = { params: Promise<{ slug: string }> };
@@ -76,7 +75,6 @@ async function ProjectDetailContent({ params }: PageParams) {
 
   if (!project) notFound();
 
-  const blocks = parseProjectContent(project.content);
   const projectUrl = `${SITE_URL}/projects/${project.slug}`;
 
   return (
@@ -84,29 +82,24 @@ async function ProjectDetailContent({ params }: PageParams) {
       <ProjectDetailHeader project={project} />
 
       {project.coverImage ? (
-        <ProjectCover src={project.coverImage} title={project.title} />
+        <div className="mx-auto w-full max-w-5xl">
+          <ProjectCover src={project.coverImage} title={project.title} />
+        </div>
       ) : null}
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
+      {/* One reading column: story, then tech stack, then share. */}
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-12">
         <ProjectContentBlocks
-          blocks={blocks}
+          content={project.content}
           fallbackText={project.shortDescription}
         />
-        <aside className="lg:sticky lg:top-24">
-          <ProjectSidebar
-            title={project.title}
-            techStack={project.techStack}
-            liveUrl={project.liveUrl}
-            projectUrl={projectUrl}
-          />
-        </aside>
+        <ProjectTechStack techStack={project.techStack} />
+        <ProjectShare title={project.title} projectUrl={projectUrl} />
       </div>
 
       <Suspense fallback={<RelatedProjectsSkeleton />}>
         <RelatedProjects slug={project.slug} />
       </Suspense>
-
-      {/* <ProjectsCta /> */}
     </article>
   );
 }

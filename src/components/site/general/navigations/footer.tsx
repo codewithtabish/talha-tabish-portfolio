@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
@@ -20,19 +21,17 @@ import {
  * Footer — Talha Tabish
  *
  * Layout contract:
- *   - NO horizontal padding and NO page background at the top level.
- *     <Container> already provides both.
+ *   - No horizontal padding or page background at the top level.
+ *   - Container already provides both.
  *   - Only vertical spacing on the footer itself.
- *   - Server component (no client JS needed).
+ *   - Server component; no client-side JavaScript required.
  *
  * Sections:
- *   1. CTA block (eyebrow, headline, copy, two buttons)
- *   2. Four columns: brand · Explore · Selected Projects · Let's Connect
- *   3. "Follow my journey" row
- *   4. Bottom bar (copyright · tagline · back to top)
- *
- * TODO: replace the placeholder social URLs and project routes below.
- * Logo file: /public/images/logo-1500x300.webp (5:1)
+ *   1. CTA
+ *   2. Brand, Explore, Selected Projects, Let's Connect
+ *   3. Follow My Journey
+ *   4. Legal Links
+ *   5. Copyright / Bottom Bar
  */
 
 const EMAIL = "contact@eneena.com";
@@ -46,15 +45,27 @@ const EXPLORE_LINKS = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
+/**
+ * Keep only the two selected projects.
+ * ENEENA uses its official publication tagline.
+ */
 const PROJECT_LINKS = [
-  { label: "PDFBerri", href: "/projects/pdfberri" },
-  { label: "ENEENA", href: "/projects/eneena" },
-  { label: "ENXXA", href: "/projects/enxxa" },
-  { label: "HEVIERS", href: "/projects/heviers" },
-  { label: "NARRO", href: "/projects/narro" },
-  { label: "QRIN", href: "/projects/qrin" },
+  {
+    label: "PDFBerri",
+    description: "Online PDF Tools & Productivity",
+    href: "/projects/pdfberri",
+  },
+  {
+    label: "ENEENA",
+    description: "Independent Journalism, Global Perspectives",
+    href: "/projects/eneena",
+  },
 ] as const;
 
+/**
+ * Replace placeholder social URLs with your actual profiles
+ * before publishing the website.
+ */
 const SOCIAL_LINKS = [
   { label: "LinkedIn", href: "https://www.linkedin.com/", Icon: LinkedinIcon },
   { label: "GitHub", href: "https://github.com/", Icon: GithubIcon },
@@ -63,19 +74,17 @@ const SOCIAL_LINKS = [
   { label: "YouTube", href: "https://www.youtube.com/", Icon: YoutubeIcon },
 ] as const;
 
-// The "Let's Connect" list shows the first four (no YouTube), like the design.
 const CONNECT_LINKS = SOCIAL_LINKS.slice(0, 4);
+
+const LEGAL_LINKS = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms of Service", href: "/terms" },
+] as const;
 
 /* ------------------------------------------------------------------ */
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
 
-/**
- * Current year, computed inside a cache scope so Next.js 16 can
- * prerender it into the static shell (reading `new Date()` directly
- * in a component is blocked). Revalidated daily, so it rolls over
- * to the new year on its own.
- */
 async function CopyrightYear() {
   "use cache";
   cacheLife("days");
@@ -117,23 +126,61 @@ function ChevronLinkList({
   );
 }
 
+function ProjectLinkList() {
+  return (
+    <nav aria-label="Selected projects" className="mt-5">
+      <ul className="flex flex-col gap-5">
+        {PROJECT_LINKS.map(({ label, description, href }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="group inline-flex flex-col gap-1"
+            >
+              <span className="inline-flex items-center gap-2 text-base font-medium text-foreground transition-colors duration-200 group-hover:text-brand">
+                {label}
+                <ChevronRightIcon className="size-4 text-brand transition-transform duration-200 group-hover:translate-x-1" />
+              </span>
+
+              <span className="text-sm leading-relaxed text-muted-foreground">
+                {description}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
 
 export function Footer({ className }: { className?: string }) {
   return (
-    <footer className={cn("relative w-full pb-6 pt-14 sm:pt-16", className)}>
+    <footer
+      id="footer"
+      className={cn("relative w-full pb-6 pt-14 sm:pt-16", className)}
+    >
       {/* ============================================================
           1. CTA BLOCK
           ============================================================ */}
+
       <section aria-labelledby="footer-cta-title" className="text-center">
         <div className="mx-auto flex max-w-5xl items-center gap-4 sm:gap-6">
-          <span aria-hidden="true" className="h-px flex-1 bg-border" />
+          <span
+            aria-hidden="true"
+            className="h-px flex-1 bg-border"
+          />
+
           <p className="text-[0.7rem] font-medium uppercase tracking-[0.2em] text-brand sm:text-sm">
             Let&rsquo;s build something meaningful
           </p>
-          <span aria-hidden="true" className="h-px flex-1 bg-border" />
+
+          <span
+            aria-hidden="true"
+            className="h-px flex-1 bg-border"
+          />
         </div>
 
         <h2
@@ -145,8 +192,8 @@ export function Footer({ className }: { className?: string }) {
         </h2>
 
         <p className="mx-auto mt-5 max-w-4xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          I&apos;m always open to meaningful conversations, ambitious ideas, and
-          opportunities to create something valuable through technology.
+          I&apos;m always open to meaningful conversations, ambitious ideas,
+          and opportunities to create something valuable through technology.
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8">
@@ -155,6 +202,7 @@ export function Footer({ className }: { className?: string }) {
             className="group inline-flex items-center gap-3 rounded-2xl bg-brand px-8 py-4 text-base font-medium text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             Start a Conversation
+
             <ArrowUpRightIcon className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
 
@@ -167,19 +215,20 @@ export function Footer({ className }: { className?: string }) {
         </div>
       </section>
 
-      <div aria-hidden="true" className="mt-12 h-px w-full bg-border sm:mt-14" />
+      <div
+        aria-hidden="true"
+        className="mt-12 h-px w-full bg-border sm:mt-14"
+      />
 
       {/* ============================================================
           2. FOUR COLUMNS
           ============================================================ */}
+
       <div className="grid gap-12 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-10">
+
         {/* ---------- Brand ---------- */}
+
         <div className="sm:col-span-2 lg:col-span-1">
-          {/* The logo file has empty space on its left (about 9.7% of its
-              width). The negative margin cancels it so the visible edge
-              lines up with the content below.
-                h-14 → 280px wide → -ml-7
-                h-16 → 320px wide → -ml-8 */}
           <Link
             href="/"
             aria-label="Talha Tabish — Home"
@@ -211,18 +260,26 @@ export function Footer({ className }: { className?: string }) {
         </div>
 
         {/* ---------- Explore ---------- */}
+
         <div>
           <ColumnHeading>Explore</ColumnHeading>
-          <ChevronLinkList links={EXPLORE_LINKS} label="Explore" />
+
+          <ChevronLinkList
+            links={EXPLORE_LINKS}
+            label="Explore"
+          />
         </div>
 
         {/* ---------- Selected Projects ---------- */}
+
         <div>
           <ColumnHeading>Selected Projects</ColumnHeading>
-          <ChevronLinkList links={PROJECT_LINKS} label="Selected projects" />
+
+          <ProjectLinkList />
         </div>
 
         {/* ---------- Let's Connect ---------- */}
+
         <div className="sm:col-span-2 lg:col-span-1">
           <ColumnHeading>Let&rsquo;s Connect</ColumnHeading>
 
@@ -255,6 +312,7 @@ export function Footer({ className }: { className?: string }) {
       {/* ============================================================
           3. FOLLOW MY JOURNEY
           ============================================================ */}
+
       <div className="flex flex-col gap-5 border-t border-border py-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-sans text-lg font-semibold tracking-tight text-foreground">
           Follow my journey<span className="text-brand">.</span>
@@ -278,8 +336,32 @@ export function Footer({ className }: { className?: string }) {
       </div>
 
       {/* ============================================================
-          4. BOTTOM BAR
+          4. LEGAL LINKS
           ============================================================ */}
+
+      <nav
+        aria-label="Legal information"
+        className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-border py-5"
+      >
+        <span className="text-sm font-semibold text-foreground">
+          Legal
+        </span>
+
+        {LEGAL_LINKS.map(({ label, href }) => (
+          <Link
+            key={href}
+            href={href}
+            className="text-sm text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-brand hover:underline"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+
+      {/* ============================================================
+          5. BOTTOM BAR
+          ============================================================ */}
+
       <div className="grid gap-3 border-t border-border pt-6 text-sm text-foreground/80 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
         <p>
           &copy; <CopyrightYear /> TALHA TABISH. All rights reserved.
@@ -294,6 +376,7 @@ export function Footer({ className }: { className?: string }) {
           className="group inline-flex items-center gap-1.5 font-medium text-brand transition-opacity duration-200 hover:opacity-75 sm:justify-self-end"
         >
           Back to top
+
           <ArrowUpIcon className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
         </a>
       </div>
